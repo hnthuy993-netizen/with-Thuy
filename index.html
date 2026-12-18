@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#147d68">
+<meta name="description" content="Ứng dụng học tiếng Hàn cơ bản cùng Thuý">
+<link rel="manifest" href="manifest.json">
+<title>Korean cùng Thuý 🇰🇷</title>
+<style>
+:root{--green:#147d68;--mint:#e9f6f1;--ink:#18332d;--muted:#687b75;--line:#dce9e4;--paper:#fff;--bg:#f4f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#126d5c,#229b7d);color:white;padding:25px 20px 22px;border-radius:0 0 26px 26px}
+header .eyebrow{font-size:12px;letter-spacing:1.5px;opacity:.85}h1{font-size:27px;margin:7px 0}header p{margin:0;opacity:.9;font-size:14px}
+main{max-width:720px;margin:auto;padding:16px 14px 42px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-4px}
+.stat,.panel,.tile{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px}.stat strong{display:block;font-size:20px;color:var(--green)}.stat span{font-size:11px;color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0}
+nav button,.btn{border:0;border-radius:12px;padding:12px 9px;font-weight:650;background:#e6efeb;color:var(--ink);font-size:14px}
+nav button.active,.btn.primary{background:var(--green);color:white}
+h2{font-size:19px;margin:4px 0 12px}.muted{color:var(--muted);font-size:13px}.center{text-align:center}
+.big{font-size:68px;font-weight:750;color:var(--green);line-height:1.2;margin:12px 0}
+.korean{font-size:34px;font-weight:750;color:var(--green);text-align:center;margin:10px 0}
+.meaning{font-size:22px;font-weight:650;text-align:center}.reading{text-align:center;color:var(--muted);margin:8px 0 16px}
+.actions{display:flex;gap:8px;margin-top:16px}.actions button{flex:1}
+.btn{cursor:pointer}.btn:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.tile{cursor:pointer;text-align:center}.tile b{display:block;font-size:27px;color:var(--green)}.tile small{color:var(--muted)}
+.options{display:grid;gap:9px;margin:15px 0}.option{padding:14px;border:1px solid var(--line);border-radius:12px;background:white;text-align:left;font-size:15px}.option.chosen{border:2px solid var(--green);background:var(--mint)}
+.feedback{padding:12px;border-radius:12px;background:var(--mint);margin:10px 0;font-size:14px}
+.progress{height:8px;background:#e5eee9;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);width:0}
+.lesson{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}
+button:focus-visible{outline:3px solid #efb84a;outline-offset:2px}
+@media(min-width:600px){header{padding-left:max(24px,calc((100% - 680px)/2));padding-right:max(24px,calc((100% - 680px)/2))}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">KOREAN FOR BEGINNERS · LEVEL 01</div><h1>한국어 공부 🇰🇷</h1><p>Học tiếng Hàn cơ bản cùng Thuý — từng bước, dễ hiểu.</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><strong id="learned">0</strong><span>Từ đã đánh dấu</span></div>
+ <div class="stat"><strong id="points">0</strong><span>Điểm luyện tập</span></div>
+ <div class="stat"><strong id="streak">0</strong><span>Bài đã hoàn thành</span></div>
+</section>
+<nav>
+ <button class="active" data-tab="letters">Chữ cái</button><button data-tab="vocab">Từ vựng</button><button data-tab="quiz">Kiểm tra</button>
+</nav>
+<section id="content"></section>
+<section class="panel" style="margin-top:14px">
+ <h2>Lộ trình học</h2><div class="progress"><i id="roadProgress"></i></div>
+ <div id="roadmap"></div>
+</section>
+<footer>Tiến độ được lưu trên thiết bị này. Thêm website vào màn hình chính để mở nhanh.</footer>
+</main>
+<script>
+const consonants=[
+["ㄱ","기역","g/k","Phụ âm cơ bản"],["ㄴ","니은","n","Phụ âm cơ bản"],["ㄷ","디귿","d/t","Phụ âm cơ bản"],["ㄹ","리을","r/l","Phụ âm cơ bản"],["ㅁ","미음","m","Phụ âm cơ bản"],["ㅂ","비읍","b/p","Phụ âm cơ bản"],["ㅅ","시옷","s","Phụ âm cơ bản"],["ㅇ","이응","câm/ng","Đầu âm tiết câm, cuối âm tiết đọc ng"],["ㅈ","지읒","j","Phụ âm cơ bản"],["ㅊ","치읓","ch","Phụ âm bật hơi"],["ㅋ","키읔","k","Phụ âm bật hơi"],["ㅌ","티읕","t","Phụ âm bật hơi"],["ㅍ","피읖","p","Phụ âm bật hơi"],["ㅎ","히읗","h","Phụ âm cơ bản"]];
+const vowels=[["ㅏ","아","a"],["ㅑ","야","ya"],["ㅓ","어","eo"],["ㅕ","여","yeo"],["ㅗ","오","o"],["ㅛ","요","yo"],["ㅜ","우","u"],["ㅠ","유","yu"],["ㅡ","으","eu"],["ㅣ","이","i"],["ㅐ","애","ae"],["ㅔ","에","e"]];
+const words=[
+["안녕하세요","Xin chào","an-nyeong-ha-se-yo","안 / 녕 / 하 / 세 / 요","Xin chào lịch sự."],
+["감사합니다","Cảm ơn","gam-sa-ham-ni-da","감 / 사 / 합 / 니 / 다","Cách nói cảm ơn lịch sự."],
+["학교","Trường học","hak-kkyo","학 / 교","학교 nghĩa là trường học."],
+["학생","Học sinh","hak-ssaeng","학 / 생","학생 nghĩa là học sinh."],
+["한국","Hàn Quốc","han-guk","한 / 국","한국 là Hàn Quốc."],
+["베트남","Việt Nam","be-teu-nam","베 / 트 / 남","베트남 là Việt Nam."],
+["친구","Bạn bè","chin-gu","친 / 구","친구 nghĩa là bạn."],
+["이름","Tên","i-reum","이 / 름","이름 nghĩa là tên."],
+["회사원","Nhân viên công ty","hoe-sa-won","회 / 사 / 원","회사원 là nhân viên công ty."],
+["있어요","Có","i-sseo-yo","있 / 어 / 요","있어요 diễn tả có/tồn tại."],
+["없어요","Không có","eop-sseo-yo","없 / 어 / 요","없어요 diễn tả không có."],
+["책상","Bàn học","chaek-ssang","책 / 상","책상 nghĩa là bàn."],
+["의자","Ghế","ui-ja","의 / 자","의자 nghĩa là ghế."],
+["가방","Cặp, túi xách","ga-bang","가 / 방","가방 nghĩa là túi/cặp."]
+];
+const questions=[
+["네","Từ 네 có nghĩa là gì?",["Vâng","Không","Cảm ơn"],0,"네 nghĩa là vâng/dạ."],
+["학교","학교 có nghĩa là gì?",["Công ty","Trường học","Nhà"],1,"학 + 교 = 학교, trường học."],
+["감사합니다","감사합니다 có nghĩa là gì?",["Xin lỗi","Xin chào","Cảm ơn"],2,"감사합니다 là cảm ơn lịch sự."],
+["한국 사람","한국 사람 là ai?",["Người Việt Nam","Người Hàn Quốc","Người Nhật"],1,"한국 là Hàn Quốc, 사람 là người."],
+["없어요","없어요 có nghĩa là gì?",["Có","Không có","Ở đâu"],1,"없어요 nghĩa là không có."]
+];
+const road=["Bảng chữ cái 한글","Ghép âm và 받침","Quy tắc nối âm, biến âm","Chào hỏi và giới thiệu bản thân","Quốc tịch và nghề nghiệp","있어요 / 없어요","은/는, 이/가, 을/를","Đặt câu và hội thoại"];
+let tab="letters",ci=0,vi=0,qi=0,selected=null,answered=false;
+let saved=JSON.parse(localStorage.getItem("kt-progress")||'{"known":[],"points":0,"done":0}');
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem("kt-progress",JSON.stringify(saved));stats()}
+function stats(){$("learned").textContent=saved.known.length;$("points").textContent=saved.points;$("streak").textContent=saved.done;$("roadProgress").style.width=Math.min(100,saved.done/8*100)+"%"}
+function speak(text){if(!("speechSynthesis"in window)){alert("Trình duyệt chưa hỗ trợ đọc giọng nói.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=.82;speechSynthesis.speak(u)}
+function render(){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ if(tab==="letters")renderLetters();if(tab==="vocab")renderVocab();if(tab==="quiz")renderQuiz();renderRoad()
+}
+function renderLetters(){let x=consonants[ci];$("content").innerHTML=`<div class="panel center"><h2>Bài 01 · Phụ âm tiếng Hàn</h2><div class="muted">Phụ âm ${ci+1}/${consonants.length}</div><div class="big">${x[0]}</div><div style="font-size:20px;font-weight:700">${x[1]}</div><div style="margin:8px">${x[2]}</div><div class="muted">${x[3]}</div><button class="btn" onclick="speak('${x[0]}')">🔊 Nghe phát âm</button><div class="actions"><button class="btn" onclick="ci=(ci+consonants.length-1)%consonants.length;render()">Trước</button><button class="btn primary" onclick="ci=(ci+1)%consonants.length;render()">Tiếp theo</button></div></div><div class="panel" style="margin-top:12px"><h2>Nguyên âm cơ bản</h2><div class="grid">${vowels.map(v=>`<div class="tile" onclick="speak('${v[1]}')"><b>${v[0]}</b><small>${v[1]} · ${v[2]} 🔊</small></div>`).join("")}</div></div>`}
+function renderVocab(){let w=words[vi],known=saved.known.includes(vi);$("content").innerHTML=`<div class="panel center"><h2>Bài 02 · Từ vựng cơ bản</h2><div class="muted">Từ ${vi+1}/${words.length}</div><div class="korean">${w[0]}</div><div class="meaning">${w[1]}</div><div class="reading">Cách đọc tham khảo: ${w[2]}</div><hr style="border:0;border-top:1px solid var(--line)"><div class="muted">TÁCH ÂM TIẾT</div><h3>${w[3]}</h3><p class="muted">${w[4]}</p><div class="actions"><button class="btn" onclick="speak('${w[0]}')">🔊 Nghe tiếng Hàn</button><button class="btn ${known?'':'primary'}" onclick="markWord()">${known?'✓ Đã học':'Đánh dấu đã học'}</button></div><div class="actions"><button class="btn" onclick="vi=(vi+words.length-1)%words.length;render()">Trước</button><button class="btn primary" onclick="vi=(vi+1)%words.length;render()">Từ tiếp theo</button></div></div>`}
+function markWord(){if(!saved.known.includes(vi))saved.known.push(vi);persist();renderVocab()}
+function renderQuiz(){let q=questions[qi];$("content").innerHTML=`<div class="panel"><h2>Bài kiểm tra sơ cấp</h2><div class="muted">Câu ${qi+1}/${questions.length}</div><div class="korean">${q[0]}</div><b>${q[1]}</b><div class="options">${q[2].map((o,i)=>`<button class="option ${selected===i?'chosen':''}" ${answered?'disabled':''} onclick="choose(${i})">${o}</button>`).join("")}</div>${answered?`<div class="feedback">${selected===q[3]?'🎉 Chính xác!':'Chưa đúng rồi.'} ${q[4]}</div><button class="btn primary" onclick="nextQ()">${qi===questions.length-1?'Xem lại từ đầu':'Câu tiếp theo'}</button>`:''}</div>`}
+function choose(i){if(answered)return;selected=i;answered=true;if(i===questions[qi][3])saved.points+=10;persist();renderQuiz()}
+function nextQ(){if(qi===questions.length-1){saved.done++;persist();qi=0}else qi++;selected=null;answered=false;renderQuiz()}
+function renderRoad(){$("roadmap").innerHTML=road.map((x,i)=>`<div class="lesson"><span>${i+1}. ${x}</span><span class="muted">${i<2?'Đang học':'Sắp mở'}</span></div>`).join("")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render()}));
+render();stats();
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
